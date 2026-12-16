@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scheda allenamento</title>
+<meta name="theme-color" content="#141517">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Scheda">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, da leggere in palestra con un colpo d'occhio
+   IDEA il cartellino plastificato appeso al rack: nomi grandi, dosi in evidenza, niente da toccare per sbaglio
+   PICTURE la seduta stessa: una fase per schermata, righe grandi con dose a destra
+   COLOUR bianco pieno / grafite di notte, inchiostro nero, rosso kettlebell per dosi e video
+   TYPE Barlow Condensed per nomi e titoli, Barlow per le righe di spiegazione
+   LAYOUT barra delle fasi fissa in alto, una fase alla volta, avanti/indietro in fondo; su telefono tutto in colonna */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141517);--ink:light-dark(#121212,#f1f1ef);--mute:light-dark(#5b5b5b,#a9aaa6);--line:light-dark(#e4e2dc,#2a2c30);--acc:light-dark(#d23b22,#ff6a4d);--chip:light-dark(#f2f0ea,#202226);--today:light-dark(#fff1ec,#2a1a16)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+a{color:inherit}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:8px;overflow-x:auto;padding:10px max(16px,4vw);scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:none;text-decoration:none;font:600 17px/1 "Barlow Condensed",sans-serif;padding:12px 14px;border-radius:999px;background:var(--chip);color:var(--ink);min-height:44px;display:flex;align-items:center}
+.nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+main{max-width:760px;margin:0 auto;padding:18px max(16px,4vw) 40px}
+h1{font:700 clamp(34px,8vw,48px)/1.02 "Barlow Condensed",sans-serif;letter-spacing:-.01em;margin:6px 0 4px}
+.sub{color:var(--mute);font-size:16px;margin:0 0 14px}
+.rest{display:inline-block;font:600 17px/1 "Barlow Condensed",sans-serif;background:var(--chip);padding:8px 12px;border-radius:8px;margin:0 0 10px}
+section{display:none}
+section.on{display:block}
+ol{list-style:none;margin:0;padding:0}
+li.ex{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:14px 0;border-top:1px solid var(--line)}
+li.ex:last-child{border-bottom:1px solid var(--line)}
+.nm{font:700 25px/1.1 "Barlow Condensed",sans-serif;text-decoration:none;display:flex;gap:8px;align-items:baseline}
+a.nm .pl{color:var(--acc);font-size:17px;flex:none}
+.ds{font:700 22px/1.1 "Barlow Condensed",sans-serif;color:var(--acc);text-align:right;white-space:nowrap;grid-row:1}
+.hw{grid-column:1/-1;color:var(--mute);font-size:16px}
+.rs{grid-column:1/-1;font:600 16px/1.2 "Barlow Condensed",sans-serif;color:var(--ink)}
+.rs:empty{display:none}
+.ss{font:700 15px/1 "Barlow Condensed",sans-serif;color:var(--bg);background:var(--acc);border-radius:4px;padding:3px 5px;flex:none;align-self:center}
+h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:26px 0 8px}
+.week li{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:12px;padding:14px 10px;border-top:1px solid var(--line);font-size:18px}
+.week li:last-child{border-bottom:1px solid var(--line)}
+.week b{font:700 22px/1.1 "Barlow Condensed",sans-serif}
+.week .td{background:var(--today);border-radius:10px;border-color:transparent}
+.week .td+li{border-color:transparent}
+.week small{display:block;color:var(--mute);font-size:15px;margin-top:2px}
+.go{display:block;margin-top:14px;padding:16px;border-radius:12px;background:var(--ink);color:var(--bg);text-decoration:none;font:700 22px/1 "Barlow Condensed",sans-serif;text-align:center}
+.pn{display:flex;gap:10px;margin-top:22px}
+.pn a{flex:1;text-align:center;text-decoration:none;font:700 20px/1 "Barlow Condensed",sans-serif;padding:16px 10px;border-radius:12px;background:var(--chip);min-height:52px}
+.pn a.nx{background:var(--ink);color:var(--bg)}
+.light{background:var(--chip);border-radius:12px;padding:12px 14px;margin-top:16px;font-size:16px}
+.light p{margin:4px 0}
+@media(min-width:700px){.nm{font-size:27px}.ds{font-size:24px}}
+main{padding-bottom:170px}
+.tm{font:600 16px/1 "Barlow Condensed",sans-serif;background:var(--chip);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;margin:2px 2px 2px 0;min-height:38px;cursor:pointer}
+.rest .tm{background:var(--bg)}
+.tbar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--ink);color:var(--bg);padding:10px max(16px,4vw) calc(12px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"t p g r";gap:10px;align-items:center}
+.tt{grid-area:t;font:700 44px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;min-width:2.6em}
+.tl{display:block;font:600 13px/1 Barlow,sans-serif;opacity:.7;margin-top:2px}
+.pre{grid-area:p;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.pre::-webkit-scrollbar{display:none}
+.pre button{flex:none;border:0;border-radius:999px;padding:10px 12px;min-height:44px;font:600 17px/1 "Barlow Condensed",sans-serif;background:color-mix(in srgb,var(--bg) 16%,transparent);color:var(--bg);cursor:pointer}
+.pre button[aria-pressed=true]{background:var(--acc);color:#fff}
+.tb{width:54px;height:54px;border-radius:50%;border:0;font:700 22px/1 Barlow,sans-serif;cursor:pointer}
+#go{grid-area:g;background:var(--acc);color:#fff}
+#rs{grid-area:r;background:transparent;color:var(--bg);border:2px solid color-mix(in srgb,var(--bg) 45%,transparent)}
+.tbar.done .tt{color:var(--acc);animation:fl .5s steps(2) 6}
+@keyframes fl{50%{opacity:.2}}
+@media(prefers-reduced-motion:reduce){.tbar.done .tt{animation:none}}
+@media(max-width:520px){.tbar{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"t g r" "p p p"}}
+</style>
+</head>
+<body>
+<nav class="nav" id="nav"></nav>
+<main id="main"></main>
+<div class="tbar" id="tbar">
+<div class="tt"><span id="tv">00:00</span><span class="tl" id="tlab">Cronometro</span></div>
+<div class="pre" id="pre"></div>
+<button class="tb" id="go" aria-label="Avvia o metti in pausa">▶</button>
+<button class="tb" id="rs" aria-label="Azzera">↺</button>
+</div>
+<script>
+{
+const Y='https://www.youtube.com/watch?v=';
+const WEEK=[
+['Lun','Gambe e core A','Fisio giorno 1 + core + bike + mobilità · mattina blocchi 1-2','ga'],
+['Mar','Petto e dorso A','Forza + core leggero + stretching · mattina blocchi 1-2','pa'],
+['Mer','Giorno 5 · da decidere','Proposta: spalle e cuffia · mattina blocchi 1-2','g5'],
+['Gio','Gambe e core B','Fisio giorno 2 + core + bike + mobilità · mattina blocchi 1-2','gb'],
+['Ven','Petto e dorso B','Esplosivo e volume + core leggero + stretching · mattina blocchi 1-2','pb'],
+['Sab','Riposo attivo','Mattina completa · camminata se il ginocchio la tollera','mattina'],
+['Dom','Riposo','Mattina completa o corta','mattina']
+];
+const STR_G=[
+['Flessori dell’anca in piedi','8vVhpQG9Mmo','2 × 45 s/lato','Passo lungo, gamba dietro tesa, bacino in dentro e gluteo stretto.'],
+['Femorali con asciugamano','UzYGpvw1IHg','2 × 45 s/lato','Supino, gamba tesa verso il cielo, l’altra distesa a terra.'],
+['Polpaccio al muro','TXVLJ3WH8Zg','2 × 45 s/lato','Gamba dietro tesa, tallone a terra, piede dritto.'],
+['Soleo al muro','TXVLJ3WH8Zg','2 × 45 s/lato','Ginocchio dietro piegato quanto basta, senza dolore.'],
+['Scivolamento sciatico','DU885qnIVDc','10/lato','Supino, distendi e pieghi la gamba muovendo il piede.'],
+['Gluteo: ginocchio alla spalla opposta','ntUXh7qiyr0','2 × 30 s/lato','Supino, tieni la coscia dietro il ginocchio e la porti verso la spalla opposta.'],
+['Caviglia con elastico','nx0reDZMcdE','2 × 10/lato','Elastico davanti alla caviglia, ginocchio avanti solo finché non dà fastidio.'],
+['Open book','peeW19ofFUg','8/lato','Sul fianco, apri il braccio ruotando il torace.'],
+['Respirazione 90/90','C9ZX2TFJ3CU','5 respiri','Piedi al muro, espiri a fondo, lombare a terra.']];
+const STR_A=[
+['Pettorali alla porta','Dmm8_S23I74','2 × 30 s/lato','Avambraccio sullo stipite, ruoti il busto dalla parte opposta.'],
+['Sleeper stretch','5eTs7ufGJ6U','2 × 30 s/lato','Sul fianco, braccio a 90°, spingi piano il polso verso il basso.'],
+['Open book','peeW19ofFUg','8/lato','Sul fianco, apri il braccio ruotando il torace.'],
+['Flessori dell’anca in piedi','8vVhpQG9Mmo','2 × 45 s/lato','Passo lungo, gamba dietro tesa, bacino in dentro e gluteo stretto.'],
+['Femorali con asciugamano','UzYGpvw1IHg','2 × 45 s/lato','Supino, gamba tesa verso il cielo, l’altra distesa a terra.'],
+['Respirazione 90/90','C9ZX2TFJ3CU','5 respiri','Piedi al muro, espiri a fondo, lombare a terra.']];
+const BIKE=[['Bike a intervalli','','15 min','2 min facile, poi 6 volte 1 min medio-forte + 1 min facile, 1 min facile per chiudere. Sella alta: in basso la gamba resta appena piegata.'],
+['Facile','','fatica 3-4/10','85-90 pedalate al minuto, resistenza bassa. Riesci a parlare in frasi intere. Battito circa 60-70% del massimo.'],
+['Medio-forte','','fatica 7/10','90-100 pedalate al minuto, resistenza 3-4 livelli sopra il facile. Riesci a dire solo poche parole. Battito circa 80-85% del massimo. Se scendi sotto 85 pedalate, abbassa la resistenza.'],
+['Alternativa: ergometro a braccia','','15 min','Se la bike dà fastidio: stesso schema a intervalli, solo braccia.']];
+const S=[
+{id:'riscaldamento',tab:'Riscaldamento',t:'Riscaldamento',sub:'Scegli in base al giorno',groups:[
+{h:'Giorni gambe e core',rest:'Cambio esercizio 15 s',rows:[
+['Bike','','5 min','Facile: fatica 3/10, 80-90 pedalate al minuto, resistenza bassa.','Poi 1 min'],
+['Respirazione 90/90','C9ZX2TFJ3CU','2 × 5 respiri','Piedi al muro, espiri a fondo, lombare a terra.'],
+['Gatto-cammello','c2kKOjpzK14','8','Su tappetino, lento. Se in quadrupedia il ginocchio dà fastidio, saltalo.'],
+['Bear plank','ASThkQl4fWg','2 × 15 s','A quattro zampe, ginocchia sollevate di 2-3 cm. Attiva l’addome.']]},
+{h:'Giorni parte alta',rest:'Cambio esercizio 15 s',rows:[
+['Bike','','5 min','Facile: fatica 3/10, 80-90 pedalate al minuto, resistenza bassa.','Poi 1 min'],
+['Band pull-apart','LoBBo1dtY6I','2 × 15','Elastico teso davanti al petto, lo apri portando le scapole indietro.'],
+['Extrarotazioni con elastico','8UZT_SElGlc','2 × 12/lato','Gomito al fianco a 90°, ruoti l’avambraccio verso l’esterno.'],
+['Dislocazioni con elastico','q:band pass through shoulder dislocates','2 × 10','Braccia tese, porti l’elastico da davanti a dietro la testa e torni.'],
+['No money con elastico','q:no money band exercise shoulder','2 × 15','Gomiti al fianco, palmi in su: apri le mani stringendo le scapole.'],
+['Piegamenti scapolari','MN2X1cpFjqc','2 × 10','In plank a braccia tese, avvicini e allontani le scapole.'],
+['Open book','peeW19ofFUg','8/lato','Sul fianco, apri il braccio ruotando il torace.','Poi 1 min']]}]},
+{id:'ga',tab:'Lun · Gambe A',t:'Gambe e core A',sub:'Lunedì · gambe come da fisio',groups:[
+{h:'Gambe · dal fisioterapista',rest:'',rows:[
+['Wall sit','F4TUfavKkZ8','3 × 30 s','Schiena e lombare al muro, ginocchia sopra le caviglie.','Recupero 60 s'],
+['Pressa orizzontale','LH6vybt5Sro','4 × 10 · 4 s giù, 4 s su','Lenta in tutte e due le fasi, bacino sempre appoggiato allo schienale.','Recupero 90 s'],
+['Leg extension a una gamba','91Ed_PwhkeM','3 × 20 s fermo + 2 × 12','Prima tieni la gamba tesa 20 s, poi le ripetizioni controllate.','Recupero 60 s']]},
+{h:'Core',rest:'Recupero 30 s',rows:[
+['Plank RKC','xe8XWc9oIFo','4 × 20 s','Glutei e addome al massimo, bacino in dentro.'],
+['Hollow hold','BZDI4Wrnw70','4 × 20 s','Ginocchia piegate, spalle sollevate, lombare incollata a terra.'],
+['TRX fallout','q:TRX fallout core exercise','3 × 8','In piedi, mani sulle maniglie: ti inclini in avanti portando le braccia sopra la testa e torni. Corpo dritto, la schiena non si inarca. Più sono vicini i piedi all’ancoraggio, più è facile.'],
+['Suitcase carry','q:suitcase carry exercise','3 × 20 m/lato','Manubrio pesante in una mano, cammini dritto senza piegarti di lato. Se camminare dà fastidio al ginocchio, fallo da fermo.'],
+['Plank pull-through','q:plank pull through dumbbell','3 × 8/lato','Plank a braccia tese, piedi larghi: trascini il manubrio da un lato all’altro senza ruotare il bacino.'],
+['Knee raise alla sbarra','S2QVHl6DoNo','3 × 10','Appeso, porti le ginocchia al petto arrotolando il bacino. Niente slancio.']]},
+{h:'Cardio',rest:'',rows:BIKE},
+{h:'Mobilità e stretching',rest:'Senza pause',rows:STR_G}]},
+{id:'pa',tab:'Mar · Petto e dorso A',t:'Petto e dorso A',sub:'Martedì · forza',groups:[
+{h:'Petto e dorso',rest:'',rows:[
+['Panca piana','Ch456viTiZQ','4 × 6','Piedi a terra, glutei sulla panca, arco minimo; spingi deciso.','Recupero 2 min'],
+['Trazioni','dntiFx5q22A','4 × 6','Da braccia tese al mento sopra la sbarra. Scendi dalla sbarra con uno step, mai saltando.','Recupero 2 min'],
+['Panca inclinata manubri','oZVCBM9f8Eo','3 × 8','Panca a 30°, manubri ai lati del petto.','Recupero 90 s'],
+['Rematore su panca inclinata','49Hbk_5fhoI','3 × 8','Petto appoggiato, tiri i manubri al fianco, scendi in 2 s.','Recupero 90 s'],
+['Croci ai cavi da seduto','ksiKd_SV530','3 × 12','Gomiti appena piegati, chiudi le braccia davanti al petto con un arco controllato.','Recupero 60 s'],
+['Face pull','l6qIyy3g8Uo','3 × 15','Corda all’altezza del viso, tiri verso gli occhi aprendo i gomiti.','Recupero 60 s']]},
+{h:'Core leggero',rest:'Recupero 30 s',rows:[
+['Plank RKC','xe8XWc9oIFo','3 × 20 s','Glutei e addome al massimo, bacino in dentro.'],
+['Suitcase carry','q:suitcase carry exercise','2 × 20 m/lato','Manubrio pesante in una mano, cammini dritto senza piegarti di lato. Se camminare dà fastidio al ginocchio, fallo da fermo.']]},
+{h:'Stretching',rest:'Senza pause',rows:STR_A}]},
+{id:'g5',tab:'Mer · Giorno 5',t:'Giorno 5 · Spalle e cuffia',sub:'Mercoledì · proposta, da decidere',groups:[
+{h:'Spalle',rest:'',rows:[
+['Military press da seduto','fuQpuu--bMI','4 × 8','Schienale quasi verticale, lombare appoggiata, spingi senza inarcarti.','Recupero 90 s'],
+['Alzate laterali da seduto','YnbYeT4gNeU','3 × 12','Gomiti appena piegati, sali fino alle spalle senza slancio.','Recupero 60 s'],
+['Y-T-W su panca inclinata','F2HZmu9KyyU','2 × 8 per lettera','A pancia in giù, braccia tese a Y, T e W, pesi leggerissimi.','Recupero 45 s'],
+['Extrarotazioni al cavo','PVdgjHqAes8','2 × 12/lato','Gomito al fianco a 90°, ruoti verso l’esterno lento.','Recupero 45 s']]},
+{h:'Spalla con elastici',rest:'Cambio esercizio 30 s',rows:[
+['Dislocazioni con elastico','q:band pass through shoulder dislocates','2 × 10','Braccia tese, porti l’elastico da davanti a dietro la testa e torni. Presa larga quanto serve.'],
+['Extrarotazioni a 90° con elastico','q:90 90 external rotation band shoulder','2 × 12/lato','Gomito all’altezza della spalla piegato a 90°, ruoti l’avambraccio in alto. Lento, 2 s in cima.'],
+['Intrarotazioni con elastico','q:band internal rotation shoulder exercise','2 × 12/lato','Gomito al fianco a 90°, elastico dal lato esterno: porti la mano verso la pancia.'],
+['No money con elastico','q:no money band exercise shoulder','2 × 15','Gomiti al fianco, palmi in su: apri le mani verso l’esterno stringendo le scapole.'],
+['Wall slide con elastico','q:wall slide band serratus','2 × 10','Avambracci al muro con elastico ai polsi: sali spingendo in fuori, scapole che ruotano in alto.'],
+['Pull-apart diagonale','q:diagonal band pull apart','2 × 10/lato','Elastico teso davanti: un braccio va in alto, l’altro in basso, poi inverti.']]},
+{h:'Core leggero',rest:'Recupero 30 s',rows:[
+['Plank RKC','xe8XWc9oIFo','3 × 20 s','Glutei e addome al massimo, bacino in dentro.'],
+['Knee raise alla sbarra','S2QVHl6DoNo','2 × 10','Appeso, porti le ginocchia al petto arrotolando il bacino. Niente slancio.']]},
+{h:'Stretching',rest:'Senza pause',rows:STR_A}]},
+{id:'gb',tab:'Gio · Gambe B',t:'Gambe e core B',sub:'Giovedì · gambe come da fisio',groups:[
+{h:'Gambe · dal fisioterapista',rest:'',rows:[
+['Wall sit','F4TUfavKkZ8','3 × 30 s','Schiena e lombare al muro, ginocchia sopra le caviglie.','Recupero 60 s'],
+['Step up','2g6G_GpsBoc','4 × 10','Gradino basso, sali spingendo col tallone, ginocchio in linea col piede; scendi lento.','Recupero 60 s'],
+['Ponte a una gamba','3NXv0Nany-Q','2 × 20 s fermo + 2 × 12','Prima tieni 20 s in alto, poi le ripetizioni. Anche alla stessa altezza.','Recupero 45 s'],
+['Leg curl a una gamba','MwrAJOalGG0','3 × 10 lento','Da seduto, 3 s per piegare e 3 s per tornare.','Recupero 60 s']]},
+{h:'Core',rest:'Recupero 30 s',rows:[
+['Plank RKC','xe8XWc9oIFo','4 × 20 s','Glutei e addome al massimo, bacino in dentro.'],
+['Hollow hold','BZDI4Wrnw70','4 × 20 s','Ginocchia piegate, spalle sollevate, lombare incollata a terra.'],
+['Renegade row','q:renegade row dumbbell how to','3 × 6/lato','Plank sui manubri, piedi larghi: remi un braccio alla volta, bacino parallelo a terra.'],
+['Stir the pot','q:stir the pot stability ball','3 × 6/verso','Avambracci sulla fitball, piedi a terra: piccoli cerchi coi gomiti, schiena immobile.'],
+['Waiter carry','q:waiter carry kettlebell','3 × 20 m/lato','Kettlebell sopra la testa a braccio teso, cammini senza inarcare la schiena.'],
+['Knee raise alla sbarra','S2QVHl6DoNo','3 × 10','Appeso, porti le ginocchia al petto arrotolando il bacino. Niente slancio.']]},
+{h:'Cardio',rest:'',rows:BIKE},
+{h:'Mobilità e stretching',rest:'Senza pause',rows:STR_G}]},
+{id:'pb',tab:'Ven · Petto e dorso B',t:'Petto e dorso B',sub:'Venerdì · esplosivo e volume · SS = prima il pesante, subito l’esplosivo',groups:[
+{h:'Petto e dorso',rest:'',rows:[
+['Panca piana','Ch456viTiZQ','4 × 5 · pesante','Scendi controllato e spingi il più veloce possibile.','Subito al lancio',1],
+['Lancio palla medica da supino','fURDULysFDA','4 × 4','Sdraiato, lanci la palla dritta in alto più forte che puoi e la riprendi.','Recupero 2 min 30 s',1],
+['Lat machine presa larga','7JnP8dFbS14','4 × 10','Petto alto, tiri la barra al petto portando i gomiti verso i fianchi.','Recupero 90 s'],
+['Panca inclinata manubri','oZVCBM9f8Eo','3 × 10','Panca a 30°, scendi in 2 s, spinta decisa.','Recupero 90 s'],
+['Rematore inverso','iT_oaf3k0Xw','3 × 12','Al TRX o al multipower, corpo dritto, petto alle mani.','Recupero 60 s'],
+['Dip','OH5iSZRzkso','3 × 8','Busto un po’ in avanti, gomiti a 90°. Scendi dalle parallele senza saltare.','Recupero 90 s'],
+['Face pull','l6qIyy3g8Uo','3 × 15','Corda all’altezza del viso, tiri verso gli occhi aprendo i gomiti.','Recupero 60 s']]},
+{h:'Core leggero',rest:'Recupero 30 s',rows:[
+['Plank RKC','xe8XWc9oIFo','3 × 20 s','Glutei e addome al massimo, bacino in dentro.'],
+['Plank pull-through','q:plank pull through dumbbell','2 × 8/lato','Plank a braccia tese, piedi larghi: trascini il manubrio da un lato all’altro senza ruotare il bacino.']]},
+{h:'Stretching',rest:'Senza pause',rows:STR_A}]},
+{id:'mattina',tab:'Mattina',t:'Routine mattutina',sub:'25 minuti, 30-60 min dopo il risveglio · nei giorni di palestra solo blocchi 1 e 2',groups:[
+{h:'Blocco 1 · Rullo e pallina',rest:'Senza pause',rows:[
+['Rullo polpacci','SiCnAiiIrd4','45 s/lato','Dalla caviglia a sotto il ginocchio, mai sul ginocchio.'],
+['Rullo femorali','ewl_rpJ_zhc','45 s/lato','Da sopra il ginocchio al gluteo, ruotando la gamba.'],
+['Pallina gluteo','l3flN43z-EQ','45 s/lato','Seduto sulla pallina, gamba accavallata.'],
+['Pallina piede','P3oBz2S511Y','30 s/lato','Rotoli dal tallone alle dita.']]},
+{h:'Blocco 2 · Mobilità',rest:'Senza pause',rows:[
+['Respirazione 90/90','C9ZX2TFJ3CU','2 × 5 respiri','Piedi al muro, espiri a fondo, lombare a terra.'],
+['Gatto-cammello','c2kKOjpzK14','8','Lento, ampiezza piccola, su tappetino.'],
+['Caviglia con elastico','nx0reDZMcdE','2 × 10/lato','Elastico davanti alla caviglia, ginocchio avanti solo finché non dà fastidio.'],
+['Polpaccio e soleo','TXVLJ3WH8Zg','45 s + 45 s/lato','Al muro, prima gamba tesa poi ginocchio piegato.'],
+['Scivolamento sciatico','DU885qnIVDc','10/lato','Supino, distendi e pieghi la gamba muovendo il piede.'],
+['Femorali con elastico','UzYGpvw1IHg','45 s/lato','Supino, elastico sotto il piede, gamba al cielo.'],
+['Flessori dell’anca in piedi','8vVhpQG9Mmo','45 s/lato','Passo lungo, bacino in dentro, gluteo stretto.']]},
+{h:'Blocco 3 · Addome',rest:'Recupero 20 s',rows:[
+['Plank RKC','xe8XWc9oIFo','3 × 20 s','Glutei e addome al massimo, bacino in dentro.'],
+['Hollow hold','BZDI4Wrnw70','3 × 15 s','Ginocchia piegate, spalle sollevate, lombare incollata a terra.'],
+['Bear plank','ASThkQl4fWg','3 × 20 s','A quattro zampe, sollevi le ginocchia di 2-3 cm e tieni. Schiena piatta.'],
+['Plank con tocchi alle spalle','DyadWzu1FDo','2 × 10/lato','Plank a braccia tese, piedi larghi, bacino fermo.'],
+['Ponte','Hge6k76v-K4','2 × 12','Arrotoli il bacino, sali, glutei stretti.']]}]}
+];
+const SEM=[
+['Verde','Dolore al ginocchio 0-2 su 10 e nessun gonfiore il giorno dopo: scheda normale.'],
+['Giallo','Dolore 3-4, oppure ginocchio gonfio o rigido il giorno dopo: gambe con meno carico e niente step up, poi dillo al fisio.'],
+['Rosso','Blocco, cedimento o dolore sopra 5: solo parte alta e core da seduto o sdraiato, e senti il fisio.'],
+['Schiena','Se la lombare è bloccata: niente pressa né trazioni, solo riscaldamento, core e stretching.']
+];
+const DAYS=['ga','pa','g5','gb','pb'];
+const chip=t=>(t||'').replace(/(\d+)\s?min\s(\d+)\s?s|(\d+)(?:-\d+)?\s?(s|min)\b/g,(m,a,b,c,u)=>{const sec=a?(+a*60+ +b):(u==='min'?c*60:+c);return `<button class="tm" data-s="${sec}">⏱ ${m}</button>`});
+const row=r=>{const [n,v,d,h,rs,ss]=r;const name=v?`<a class="nm" href="${v.startsWith('q:')?'https://www.youtube.com/results?search_query='+encodeURIComponent(v.slice(2)):Y+v}" target="_blank" rel="noopener">${ss?'<span class="ss">SS</span>':''}<span>${n}</span><span class="pl">▶</span></a>`:`<span class="nm">${n}</span>`;return `<li class="ex">${name}<span class="ds">${d}</span><span class="hw">${h}</span><span class="rs">${chip(rs)}</span></li>`};
+const list=rows=>`<ol>${rows.map(row).join('')}</ol>`;
+const today=(new Date().getDay()+6)%7;
+const nav=document.getElementById('nav'),main=document.getElementById('main');
+const tabs=[['settimana','Settimana'],...S.map(s=>[s.id,s.tab])];
+nav.innerHTML=tabs.map(([id,l])=>`<a href="#${id}" data-id="${id}">${l}</a>`).join('');
+const tw=WEEK[today];
+const goHref=tw[3]==='mattina'?'#mattina':'#riscaldamento';
+const goTxt=tw[3]==='mattina'?'Routine mattutina ▶':`Inizia: riscaldamento → ${tw[1]} ▶`;
+const week=`<section id="settimana"><h1>Settimana</h1><p class="sub">Oggi è evidenziato · gambe solo come da fisioterapista</p><ol class="week">${WEEK.map((w,i)=>`<li class="${i===today?'td':''}"><b>${w[0]}</b><span>${w[1]}<small>${w[2]}</small></span></li>`).join('')}</ol><a class="go" href="${goHref}">${goTxt}</a><div class="light"><p><b>Semaforo</b></p>${SEM.map(s=>`<p><b>${s[0]}:</b> ${s[1]}</p>`).join('')}</div></section>`;
+const pnDays=`<div class="pn" style="flex-wrap:wrap">${DAYS.map(d=>{const s=S.find(x=>x.id===d);return `<a class="${d===tw[3]?'nx':''}" style="flex:1 1 45%" href="#${d}">${s.tab} ▶</a>`}).join('')}</div>`;
+const pnDay=`<div class="pn"><a href="#riscaldamento">◀ Riscaldamento</a><a class="nx" href="#settimana">Fatto ✓</a></div>`;
+const secs=S.map(s=>{const body=s.groups?s.groups.map(g=>`<h2>${g.h}</h2>${g.rest?`<p class="rest">${chip(g.rest)}</p>`:''}${list(g.rows)}`).join(''):`<p class="rest">${chip(s.rest)}</p>${list(s.rows)}`;const pn=s.id==='riscaldamento'?pnDays:(DAYS.includes(s.id)?pnDay:'');return `<section id="${s.id}"><h1>${s.t}</h1><p class="sub">${s.sub}</p>${body}${pn}</section>`}).join('');
+main.innerHTML=week+secs;
+const ids=tabs.map(t=>t[0]);
+const show=()=>{const h=location.hash.slice(1);const id=ids.includes(h)?h:'settimana';document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));nav.querySelectorAll('a').forEach(a=>{const on=a.dataset.id===id;if(on){a.setAttribute('aria-current','page');a.scrollIntoView&&a.scrollIntoView({block:'nearest',inline:'center'})}else a.removeAttribute('aria-current')});try{window.scrollTo(0,0)}catch(e){}};
+window.addEventListener('hashchange',show);
+show();
+
+/* timer */
+const PRE=[[0,'Cronometro'],[20,'20 s'],[30,'30 s'],[45,'45 s'],[60,'60 s'],[90,'90 s'],[120,'2 min']];
+const tbar=document.getElementById('tbar'),tv=document.getElementById('tv'),tlab=document.getElementById('tlab'),pre=document.getElementById('pre'),go=document.getElementById('go'),rsb=document.getElementById('rs');
+pre.innerHTML=PRE.map(([s,l])=>`<button data-s="${s}">${l}</button>`).join('');
+let target=0,acc=0,t0=0,run=false,ctx=null,lock=null;
+const el=()=>acc+(run?Date.now()-t0:0);
+const fmt=ms=>{const s=Math.ceil(ms/1000),m=Math.floor(s/60);return String(m).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const fmtUp=ms=>{const s=Math.floor(ms/1000),m=Math.floor(s/60);return String(m).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const beep=()=>{try{if(!ctx)return;[0,.35,.7].forEach(d=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;o.connect(g);g.connect(ctx.destination);g.gain.setValueAtTime(.25,ctx.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+d+.25);o.start(ctx.currentTime+d);o.stop(ctx.currentTime+d+.26)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300])}catch(e){}};
+const wake=async on=>{try{if(on&&!lock&&navigator.wakeLock)lock=await navigator.wakeLock.request('screen');if(!on&&lock){await lock.release();lock=null}}catch(e){lock=null}};
+const paint=()=>{const e=el();if(target){const left=target*1000-e;tv.textContent=fmt(Math.max(0,left));if(run&&left<=0){acc=target*1000;run=false;tbar.classList.add('done');beep();wake(false)}}else tv.textContent=fmtUp(e);go.textContent=run?'❚❚':'▶'};
+const setT=s=>{target=s;acc=0;run=false;tbar.classList.remove('done');tlab.textContent=s?'Recupero':'Cronometro';pre.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===s?'true':'false'));paint()};
+const audio=()=>{try{if(!ctx){const A=window.AudioContext||window.webkitAudioContext;if(A)ctx=new A()}if(ctx&&ctx.state==='suspended')ctx.resume()}catch(e){}};
+const toggle=()=>{audio();if(run){acc=el();run=false;wake(false)}else{if(target&&el()>=target*1000)acc=0;tbar.classList.remove('done');t0=Date.now();run=true;wake(true)}paint()};
+go.addEventListener('click',toggle);
+rsb.addEventListener('click',()=>{setT(target);wake(false)});
+pre.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setT(+b.dataset.s)});
+main.addEventListener('click',e=>{const b=e.target.closest('.tm');if(b){setT(+b.dataset.s);toggle()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&run)wake(true)});
+setInterval(paint,200);
+setT(0);
+
+}
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}</script>
+</body>
+</html>
